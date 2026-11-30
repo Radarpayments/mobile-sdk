@@ -92,7 +92,11 @@ intent while one is in flight is ignored.
      only DEBIT bindings (`bindingCategory == "D"`). Save-card mode HIDDEN / OFFERED / LOCKED / IMPLIED from
      `FORCE_CREATE_BINDING`, `VERIFY`, `BINDING_NOT_NEEDED`, `DEBIT_BINDING_ALLOWED`. Never send
      `bindingNotNeeded=true` for forced or VERIFY transfers, and never send the amount to p2p. The cardholder sealed into
-     the token must not be empty (typed name → sender's name in Latin, ≤30 → `CARDHOLDER`).
+     the token must not be empty (typed name → sender's name in Latin, ≤30 → `CARDHOLDER`). Wallets pay a transfer only
+     when every mandatory payer field of every payment system came with the order and passes the card form's checks
+     (`Transfer.walletPayerData`): the card's system is known only from the token, and the gateway marks the payer and
+     recipient mandatory even when the merchant registered them. Those values go to `p2p/perform.do` as the card form
+     sends them.
 3. **Answer.** `threeDSMethodURL` → `SdkNotConfiguredException` (native 3DS2 SDK is not supported; `threeDSSDK=false` is
    always sent). `acsUrl` + `paReq` + `termUrl` → web challenge (`Succeeded` → finalize, `Failed` → failed, `TimedOut` /
    `Interrupted` → recheck the order, `Cancelled` → canceled). A refusal without ACS → `SdkDeclinedException`.

@@ -4,6 +4,9 @@ import net.payrdr.mobile.payment.sdk.payment.api.dto.response.BindingItem
 import net.payrdr.mobile.payment.sdk.payment.api.dto.response.SessionStatusResponse
 import net.payrdr.mobile.payment.sdk.payment.result.PayerDataRequest
 import net.payrdr.mobile.payment.sdk.payment.result.PayerField
+import net.payrdr.mobile.payment.sdk.payment.result.PayerFieldSpec
+import net.payrdr.mobile.payment.sdk.payment.ui.payer.PayerFieldsState
+import net.payrdr.mobile.payment.sdk.payment.ui.util.deviceRegion
 
 /**
  * A one-leg AFT transfer: a P2P order (`registerP2P.do`) with `WITHOUT_TO_CARD` — the money goes from the buyer's card
@@ -53,12 +56,19 @@ internal class Transfer(
         }
 
     /**
-     * Apple Pay and Google Pay may pay this transfer. A wallet card is never saved, so not when the order demands a
-     * saved card; and a wallet has no form, so not when the order asks the buyer for a mandatory detail.
+     * The payer fields an Apple Pay or Google Pay transfer sends, or null when a wallet may not pay it. A wallet card is
+     * never saved, so not when the order demands a saved card. A wallet has no form either, so every mandatory field
+     * must come with the order, valid as the card form would check it: the gateway asks for the payer and recipient
+     * of a transfer even when the merchant registered them. The card's payment system is known only from the token,
+     * so the fields of every payment system count, and the values go as the card form would send them.
      */
-    fun paysByWallet(payerData: PayerDataRequest): Boolean =
-        (saveCard == SaveCard.HIDDEN || saveCard == SaveCard.OFFERED) &&
-            payerData.fieldsByPaymentSystem.values.none { fields -> fields.any { it.mandatory } }
+    fun walletPayerData(payerData: PayerDataRequest): Map<PayerField, String>? {
+        if (saveCard != SaveCard.HIDDEN && saveCard != SaveCard.OFFERED) return null
+        val fields = PayerFieldsState(payerData, deviceRegion = deviceRegion())
+        val specs = payerData.fieldsByPaymentSystem.keys.map { system -> fields.specsFor(listOf(system)) }
+        if (!specs.all { fields.validateAll(it.filter(PayerFieldSpec::mandatory)) }) return null
+        return specs.fold(emptyMap()) { sent, system -> sent + fields.submitValues(system) }
+    }
 
     companion object {
         private const val PAYMENT_WAY_P2P = "P2P"

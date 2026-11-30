@@ -45,6 +45,7 @@ import net.payrdr.mobile.payment.sdk.payment.keyprovider.KeyProvider
 import net.payrdr.mobile.payment.sdk.payment.logger.Logger
 import net.payrdr.mobile.payment.sdk.payment.result.CheckoutResult
 import net.payrdr.mobile.payment.sdk.payment.result.OrderSummary
+import net.payrdr.mobile.payment.sdk.payment.result.PayerField
 import net.payrdr.mobile.payment.sdk.payment.result.PaymentEffect
 import net.payrdr.mobile.payment.sdk.payment.result.PaymentIntent
 import net.payrdr.mobile.payment.sdk.payment.result.PaymentReceipt
@@ -116,6 +117,9 @@ public class PaymentFlowController internal constructor(
 
     /** The order is a one-leg AFT transfer: paid through `p2p/perform.do`. Null for an e-commerce order. */
     private var transfer: Transfer? = null
+
+    /** Payer fields of a wallet transfer, taken from the order: a wallet has no form to collect them. */
+    private var walletPayerData: Map<PayerField, String> = emptyMap()
     private var latestSession: SessionStatusResponse? = null
 
     /** How the order status reads for this order; set once the session is loaded, before anything pays. */
@@ -243,7 +247,9 @@ public class PaymentFlowController internal constructor(
         this.transfer = transfer
         _order.value = orderSummary(session, transfer, language)
         val payerData = PayerDataMapper.request(session)
-        val walletsOffered = transfer == null || transfer.paysByWallet(payerData)
+        val walletPayerData = transfer?.walletPayerData(payerData)
+        this.walletPayerData = walletPayerData.orEmpty()
+        val walletsOffered = transfer == null || walletPayerData != null
         val (googlePay, applePay) = if (walletsOffered) wallets.offered(session) else null to null
         val form = cardForm(session, transfer, payerData, googlePay, applePay)
         cardFormSnapshot = form
@@ -354,13 +360,14 @@ public class PaymentFlowController internal constructor(
 
     /**
      * A transfer from a wallet: the gateway decrypts the card from the token. Nothing is saved — a wallet card is not
-     * kept for later transfers — and no payer fields go: the wallet is offered only when the order asks for none.
+     * kept for later transfers — and the payer fields are the order's own, sent as the card form would send them.
      */
     private fun transferFromWallet(fromCard: P2PFromCard.Wallet) =
         P2PPerformRequest(
             mdOrder = mdOrder,
             fromCard = fromCard,
             bindingNotNeeded = true,
+            payerData = walletPayerData,
             language = language,
         )
 

@@ -54,3 +54,9 @@ Notable changes to the PAYRDR Mobile SDK. Versions follow [Semantic Versioning](
   the bridge `{"errors": {"expiry": "invalid"}}`. Before, only the payment sheet's form checked the date, so an app
   with its own form got a token for an expired card and the buyer saw the gateway's decline instead. The date is that
   of `SdkCoreConfig.timestamp` in the device's time zone: pass the current time in milliseconds.
+- Google Pay and Apple Pay are offered for an AFT transfer whose mandatory payer and recipient details all came with
+  the order. Before, any mandatory field in `payerDataParamsNeedToBeFilled` hid the wallets, even when the order's
+  `billingPayerData` and `billingRecipientData` held it, and the gateway marks them mandatory for every payment system.
+  The wallet transfer now sends those values to `p2p/perform.do` as a card payment does. A wallet stays hidden when a
+  mandatory field of any payment system is missing from the order or would not pass the card form (e.g. a name not in
+  Latin letters): register the order with all of them.
