@@ -13,6 +13,8 @@ import net.payrdr.mobile.payment.sdk.core.SdkCore
 import net.payrdr.mobile.payment.sdk.core.validation.CardRules
 import net.payrdr.mobile.payment.sdk.payment.api.dto.request.P2PFromCard
 import net.payrdr.mobile.payment.sdk.payment.api.dto.request.WalletVendor
+import net.payrdr.mobile.payment.sdk.payment.api.dto.response.BillingPayerData
+import net.payrdr.mobile.payment.sdk.payment.api.dto.response.BillingRecipientData
 import net.payrdr.mobile.payment.sdk.payment.api.dto.response.BindingItem
 import net.payrdr.mobile.payment.sdk.payment.api.dto.response.FinishedPaymentInfoResponse
 import net.payrdr.mobile.payment.sdk.payment.api.dto.response.PayerParam
@@ -129,6 +131,10 @@ class AftFlowTest {
             advanceUntilIdle()
 
             built.api.googlePayCalls.shouldBeEmpty()
+            // A transfer sends no payer contacts, so the sheet must not ask the buyer for them.
+            built.googlePay.calls
+                .single()
+                .payerContacts shouldBe false
             val request = built.api.p2pPerformCalls.single()
             request.mdOrder shouldBe Fixtures.TEST_MD_ORDER
             // The gateway reads the token as base64, as its own payment page sends it.
@@ -206,7 +212,7 @@ class AftFlowTest {
             }
         }
 
-    @Test fun `no wallets for a transfer that asks the buyer for mandatory details - a wallet has no form to send them`() =
+    @Test fun `no wallets for a transfer that asks the buyer for a mandatory detail the order lacks - a wallet has no form`() =
         runTest {
             val asked = { mandatory: Boolean ->
                 aft().copy(payerDataParamsNeedToBeFilled = mapOf("VISA" to listOf(PayerParam("RECIPIENT_ACCOUNT", mandatory = mandatory))))
@@ -218,6 +224,68 @@ class AftFlowTest {
             val optional = start(asked(false)).form()
             optional.googlePay.shouldNotBeNull()
             optional.applePay.shouldNotBeNull()
+        }
+
+    private val registered =
+        BillingPayerData(payerFirstName = "Test", payerLastName = "User", payerBirthday = "19901212", billingCity = "Leeds")
+    private val recipient = BillingRecipientData(recipientAccount = "acc-1", recipientFirstName = "Rita")
+
+    /** What the gateway asks for a transfer of the merchant who registered [registered] and [recipient]. */
+    private fun askedForRegistered(
+        mastercard: List<PayerParam> = listOf(PayerParam("PAYER_FIRST_NAME", mandatory = true)),
+        payer: BillingPayerData = registered,
+    ) = aft().copy(
+        billingPayerData = payer,
+        billingRecipientData = recipient,
+        payerDataParamsNeedToBeFilled =
+            mapOf(
+                "VISA" to
+                    listOf(
+                        PayerParam("PAYER_FIRST_NAME", mandatory = true),
+                        PayerParam("PAYER_LAST_NAME", mandatory = true),
+                        PayerParam("PAYER_BIRTHDAY", mandatory = true),
+                        PayerParam("RECIPIENT_ACCOUNT", mandatory = true),
+                        PayerParam("RECIPIENT_FIRST_NAME", mandatory = false),
+                    ),
+                "MASTERCARD" to mastercard,
+            ),
+    )
+
+    @Test fun `a wallet pays a transfer whose mandatory details all came with the order and sends them`() =
+        runTest {
+            val built = start(askedForRegistered())
+            built.form().applePay.shouldNotBeNull()
+            built.controller.handle(PaymentIntent.TapGooglePay)
+            advanceUntilIdle()
+
+            // The fields the gateway asks for, as the card form would send them; the city it does not ask for stays out.
+            built.api.p2pPerformCalls
+                .single()
+                .payerData shouldBe
+                mapOf(
+                    PayerField.PAYER_FIRST_NAME to "Test",
+                    PayerField.PAYER_LAST_NAME to "User",
+                    PayerField.PAYER_BIRTHDAY to "19901212",
+                    PayerField.RECIPIENT_ACCOUNT to "acc-1",
+                    PayerField.RECIPIENT_FIRST_NAME to "Rita",
+                )
+            built.terminal() shouldBe CheckoutResult.Completed(Fixtures.TEST_MD_ORDER)
+        }
+
+    @Test fun `no wallets when another payment system asks for a detail the order lacks - the card is known only from the token`() =
+        runTest {
+            val form = start(askedForRegistered(mastercard = listOf(PayerParam("MOBILE_PHONE", mandatory = true)))).form()
+
+            form.googlePay.shouldBeNull()
+            form.applePay.shouldBeNull()
+        }
+
+    @Test fun `no wallets when a mandatory detail of the order would not pass the card form`() =
+        runTest {
+            val form = start(askedForRegistered(payer = registered.copy(payerFirstName = "Тест"))).form()
+
+            form.googlePay.shouldBeNull()
+            form.applePay.shouldBeNull()
         }
 
     @Test fun `a saved card asks for its CVC unless the gateway waives it for transfers`() =

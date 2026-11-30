@@ -81,12 +81,22 @@ intent while one is in flight is ignored.
    - Saved card: `BindingParams(bindingId, cvc)` → `processBindingForm.do`; removal `unbindcardanon.do`.
    - Google Pay `google/paymentOrder.do`, Apple Pay `applepay/paymentOrder.do`; the answer is mapped to the
      `ProcessFormResponse` shape. The Google Pay token is sent **base64-encoded**, as the gateway's own payment page does.
+     A Google Pay payment request always asks for the email and for the phone (Google gives a phone only inside a
+     billing address, so at least the `MIN` one is requested); they go to `google/paymentOrder.do` as
+     `additionalParameters {email, phone}`, each only when present. The phone is normalized as the card form's
+     (`PayerDataFormParams.normalizePhone`). A `PAN_ONLY` token is a plain card to the gateway and
+     is declined without them when the bank requires the payer's contacts. `p2p/perform.do` takes no such block, so
+     a transfer's sheet does not ask for them (`payerContacts = false`).
    - AFT (P2P order with `WITHOUT_TO_CARD`, `flow/Transfer.kt`): `p2p/perform.do` (JSON, `fromCard` = seToken |
      bindingId | wallet token), saved card via `p2p/performByBinding.do`; sender `payer*` / recipient `recipient*` fields;
      only DEBIT bindings (`bindingCategory == "D"`). Save-card mode HIDDEN / OFFERED / LOCKED / IMPLIED from
      `FORCE_CREATE_BINDING`, `VERIFY`, `BINDING_NOT_NEEDED`, `DEBIT_BINDING_ALLOWED`. Never send
      `bindingNotNeeded=true` for forced or VERIFY transfers, and never send the amount to p2p. The cardholder sealed into
-     the token must not be empty (typed name → sender's name in Latin, ≤30 → `CARDHOLDER`).
+     the token must not be empty (typed name → sender's name in Latin, ≤30 → `CARDHOLDER`). Wallets pay a transfer only
+     when every mandatory payer field of every payment system came with the order and passes the card form's checks
+     (`Transfer.walletPayerData`): the card's system is known only from the token, and the gateway marks the payer and
+     recipient mandatory even when the merchant registered them. Those values go to `p2p/perform.do` as the card form
+     sends them.
 3. **Answer.** `threeDSMethodURL` → `SdkNotConfiguredException` (native 3DS2 SDK is not supported; `threeDSSDK=false` is
    always sent). `acsUrl` + `paReq` + `termUrl` → web challenge (`Succeeded` → finalize, `Failed` → failed, `TimedOut` /
    `Interrupted` → recheck the order, `Cancelled` → canceled). A refusal without ACS → `SdkDeclinedException`.
