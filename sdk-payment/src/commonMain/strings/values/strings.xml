@@ -120,6 +120,8 @@
     <string name="result_failure_title">Payment declined</string>
     <string name="result_failure_hint">Try another card or contact your bank.</string>
     <string name="result_session_expired">The time to pay ran out. Nothing was charged. Go back and place the order again.</string>
+    <string name="result_unavailable_title">Payment unavailable</string>
+    <string name="result_unavailable_hint">This payment can’t be made here. Nothing was charged. Please contact the store.</string>
     <string name="result_try_again">Pay with another card</string>
     <string name="result_close">Close</string>
     <string name="result_done">Done</string>

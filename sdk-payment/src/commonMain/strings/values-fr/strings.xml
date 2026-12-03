@@ -120,6 +120,8 @@
     <string name="result_failure_title">Paiement refusé</string>
     <string name="result_failure_hint">Essayez une autre carte ou contactez votre banque.</string>
     <string name="result_session_expired">Le délai de paiement a expiré. Rien n’a été débité. Revenez en arrière et passez à nouveau la commande.</string>
+    <string name="result_unavailable_title">Paiement indisponible</string>
+    <string name="result_unavailable_hint">Ce paiement ne peut pas être effectué ici. Rien n’a été débité. Veuillez contacter le marchand.</string>
     <string name="result_try_again">Payer avec une autre carte</string>
     <string name="result_close">Fermer</string>
     <string name="result_done">Terminé</string>

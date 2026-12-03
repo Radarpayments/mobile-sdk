@@ -327,6 +327,36 @@ class PaymentApiImplTest {
             response.error shouldBe null
         }
 
+    @Test fun `a transfer answered with 3DS2 needs it even when the ACS has no 3DS Method`() =
+        runTest {
+            val (client, _) =
+                mockJsonClient { _ ->
+                    json(
+                        """{"errorCode":0,"is3DSVer2":true,"threeDSServerTransId":"tx-1","threeDSMethodURLServer":"https://3ds/method"}""",
+                    )
+                }
+            val api = PaymentApiImpl(baseUrl = BASE_URL, httpClient = client)
+
+            val response = api.p2pPerform(P2PPerformRequest(mdOrder = "O-1", fromCard = P2PFromCard.SeToken("T"), bindingNotNeeded = true))
+
+            response.threeDSMethodURL shouldBe null
+            response.requiresThreeDs2 shouldBe true
+        }
+
+    @Test fun `a 3DS2 card run as 3DS1 is an ordinary challenge`() =
+        runTest {
+            val (client, _) =
+                mockJsonClient { _ ->
+                    json("""{"errorCode":0,"acsUrl":"https://acs","paReq":"PA","termUrl":"https://t","is3DSVer2":false}""")
+                }
+            val api = PaymentApiImpl(baseUrl = BASE_URL, httpClient = client)
+
+            val response = api.processForm(ProcessFormRequest("TOK", "O", "H", false))
+
+            response.requiresThreeDs2 shouldBe false
+            response.acsUrl shouldBe "https://acs"
+        }
+
     @Test fun `applePayProcessForm sends JSON body`() =
         runTest {
             val recorded = mutableListOf<HttpRequestData>()

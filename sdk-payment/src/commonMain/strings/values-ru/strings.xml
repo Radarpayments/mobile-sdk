@@ -120,6 +120,8 @@
     <string name="result_failure_title">Оплата отклонена</string>
     <string name="result_failure_hint">Попробуйте другую карту или обратитесь в банк.</string>
     <string name="result_session_expired">Время на оплату истекло. Деньги не списаны. Вернитесь и оформите заказ заново.</string>
+    <string name="result_unavailable_title">Оплата недоступна</string>
+    <string name="result_unavailable_hint">Этот платёж здесь провести нельзя. Деньги не списаны. Обратитесь в магазин.</string>
     <string name="result_try_again">Оплатить другой картой</string>
     <string name="result_close">Закрыть</string>
     <string name="result_done">Готово</string>

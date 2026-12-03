@@ -120,6 +120,8 @@
     <string name="result_failure_title">Plată refuzată</string>
     <string name="result_failure_hint">Încercați alt card sau contactați banca.</string>
     <string name="result_session_expired">Timpul pentru plată a expirat. Nu s-a debitat nimic. Reveniți și plasați din nou comanda.</string>
+    <string name="result_unavailable_title">Plată indisponibilă</string>
+    <string name="result_unavailable_hint">Această plată nu poate fi efectuată aici. Nu s-a debitat nimic. Contactați magazinul.</string>
     <string name="result_try_again">Plătiți cu alt card</string>
     <string name="result_close">Închideți</string>
     <string name="result_done">Gata</string>

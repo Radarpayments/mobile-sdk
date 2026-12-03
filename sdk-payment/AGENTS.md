@@ -97,8 +97,13 @@ intent while one is in flight is ignored.
      (`Transfer.walletPayerData`): the card's system is known only from the token, and the gateway marks the payer and
      recipient mandatory even when the merchant registered them. Those values go to `p2p/perform.do` as the card form
      sends them.
-3. **Answer.** `threeDSMethodURL` → `SdkNotConfiguredException` (native 3DS2 SDK is not supported; `threeDSSDK=false` is
-   always sent). `acsUrl` + `paReq` + `termUrl` → web challenge (`Succeeded` → finalize, `Failed` → failed, `TimedOut` /
+3. **Answer.** A 3DS2 start (`ProcessFormResponse.requiresThreeDs2`: `is3DSVer2`, `threeDSServerTransId`,
+   `threeDSMethodURLServer` or `threeDSMethodURL`, no `paReq`) → `SdkNotConfiguredException` (3DS2 is not supported;
+   `threeDSSDK=false` is always sent). `threeDSMethodURL` alone is not enough: an ACS without a 3DS Method leaves it out,
+   and the order then sat in `TDS_VER2_SEND_3DS_METHOD_URL` while the SDK read a frictionless payment and ended `Unknown`.
+   A merchant allowed to run 3DS2 as 3DS1 gets an ordinary `acsUrl` challenge with `is3DSVer2=false`.
+   `SdkNotConfiguredException` (also an OCT or two-leg P2P order) shows "Payment unavailable" on the result screen,
+   not "Payment declined": no bank declined anything, and another card does not help. `acsUrl` + `paReq` + `termUrl` → web challenge (`Succeeded` → finalize, `Failed` → failed, `TimedOut` /
    `Interrupted` → recheck the order, `Cancelled` → canceled). A refusal without ACS → `SdkDeclinedException`.
    Otherwise finalize with `getFinishedPaymentInfo.do`.
 4. **Outcome** (`OrderOutcome.settled`, in this order): session expired → failed; APPROVED/DEPOSITED or VERIFY + REVERSED +

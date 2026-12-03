@@ -120,6 +120,8 @@
     <string name="result_failure_title">Η πληρωμή απορρίφθηκε</string>
     <string name="result_failure_hint">Δοκιμάστε άλλη κάρτα ή επικοινωνήστε με την τράπεζά σας.</string>
     <string name="result_session_expired">Ο χρόνος πληρωμής έληξε. Δεν έγινε καμία χρέωση. Επιστρέψτε και κάντε ξανά την παραγγελία.</string>
+    <string name="result_unavailable_title">Η πληρωμή δεν είναι διαθέσιμη</string>
+    <string name="result_unavailable_hint">Αυτή η πληρωμή δεν μπορεί να γίνει εδώ. Δεν έγινε καμία χρέωση. Επικοινωνήστε με το κατάστημα.</string>
     <string name="result_try_again">Πληρωμή με άλλη κάρτα</string>
     <string name="result_close">Κλείσιμο</string>
     <string name="result_done">Τέλος</string>

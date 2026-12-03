@@ -26,6 +26,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import net.payrdr.mobile.payment.sdk.payment.exception.SdkException
+import net.payrdr.mobile.payment.sdk.payment.exception.SdkNotConfiguredException
 import net.payrdr.mobile.payment.sdk.payment.exception.SdkSessionExpiredException
 import net.payrdr.mobile.payment.sdk.payment.result.CheckoutResult
 import net.payrdr.mobile.payment.sdk.payment.result.OrderSummary
@@ -62,6 +63,8 @@ import net.payrdr.mobile.payment.sdk.sdk.payment.generated.resources.result_fail
 import net.payrdr.mobile.payment.sdk.sdk.payment.generated.resources.result_session_expired
 import net.payrdr.mobile.payment.sdk.sdk.payment.generated.resources.result_success_title
 import net.payrdr.mobile.payment.sdk.sdk.payment.generated.resources.result_try_again
+import net.payrdr.mobile.payment.sdk.sdk.payment.generated.resources.result_unavailable_hint
+import net.payrdr.mobile.payment.sdk.sdk.payment.generated.resources.result_unavailable_title
 import net.payrdr.mobile.payment.sdk.sdk.payment.generated.resources.stringResource
 
 /**
@@ -117,6 +120,7 @@ internal fun ResultContent(
     val reduceMotion = rememberReduceMotion()
     val haptics = rememberResultHaptics()
     val success = result is CheckoutResult.Completed
+    val error = (result as? CheckoutResult.Failed)?.error
     // A payment going through is rare enough to deserve the receipt coming in line by line.
     val cascade = success && !reduceMotion
 
@@ -135,7 +139,7 @@ internal fun ResultContent(
             ResultMark(success = success, reduceMotion = reduceMotion, onMarkStart = { haptics(success) })
             Spacer(Modifier.height(4.dp))
             Text(
-                text = stringResource(resultTitle(success, LocalSaveCardOnly.current)),
+                text = stringResource(resultTitle(success, LocalSaveCardOnly.current, error)),
                 style = typography.headline.copy(color = colors.onBackground),
                 textAlign = TextAlign.Center,
                 // Read out as soon as it shows: the outcome of the payment is the one thing the buyer waits for.
@@ -158,7 +162,6 @@ internal fun ResultContent(
                     Receipt(receipt = receipt, order = order, cascade = cascade)
                 }
             } else {
-                val error = (result as? CheckoutResult.Failed)?.error
                 val description = receipt?.actionCodeDescription?.takeIf { it.isNotBlank() }
                 Text(
                     text = description ?: stringResource(failureHint(error)),
@@ -200,20 +203,32 @@ internal fun ResultContent(
     }
 }
 
-/** The headline: an order that only saves a card says "Card saved" once it did; a failure reads the same either way. */
+/**
+ * The headline: an order that only saves a card says "Card saved" once it did; a failure reads the same either way,
+ * unless the SDK cannot take this payment at all ([SdkNotConfiguredException]): no bank declined anything then.
+ */
 internal fun resultTitle(
     success: Boolean,
     saveCardOnly: Boolean,
+    error: SdkException? = null,
 ): StringResource =
     when {
         success && saveCardOnly -> Res.string.result_card_saved_title
         success -> Res.string.result_success_title
+        error is SdkNotConfiguredException -> Res.string.result_unavailable_title
         else -> Res.string.result_failure_title
     }
 
-/** What to say under the amount when the gateway gave no reason: another card does not help once the session expired. */
+/**
+ * What to say under the amount when the gateway gave no reason: another card does not help once the session expired,
+ * nor when the SDK cannot take the payment at all (an OCT transfer, a merchant that requires 3DS2).
+ */
 internal fun failureHint(error: SdkException?): StringResource =
-    if (error is SdkSessionExpiredException) Res.string.result_session_expired else Res.string.result_failure_hint
+    when (error) {
+        is SdkSessionExpiredException -> Res.string.result_session_expired
+        is SdkNotConfiguredException -> Res.string.result_unavailable_hint
+        else -> Res.string.result_failure_hint
+    }
 
 @Composable
 private fun Receipt(

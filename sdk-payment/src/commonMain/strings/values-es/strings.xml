@@ -120,6 +120,8 @@
     <string name="result_failure_title">Pago rechazado</string>
     <string name="result_failure_hint">Prueba con otra tarjeta o contacta con tu banco.</string>
     <string name="result_session_expired">Se agotó el tiempo para pagar. No se ha cobrado nada. Vuelve y haz el pedido de nuevo.</string>
+    <string name="result_unavailable_title">Pago no disponible</string>
+    <string name="result_unavailable_hint">Este pago no se puede realizar aquí. No se ha cobrado nada. Contacta con la tienda.</string>
     <string name="result_try_again">Pagar con otra tarjeta</string>
     <string name="result_close">Cerrar</string>
     <string name="result_done">Listo</string>

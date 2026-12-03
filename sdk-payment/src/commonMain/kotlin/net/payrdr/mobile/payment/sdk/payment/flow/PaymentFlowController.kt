@@ -424,7 +424,7 @@ public class PaymentFlowController internal constructor(
 
     private suspend fun resolveProcessFormResponse(response: ProcessFormResponse) {
         when {
-            response.threeDSMethodURL != null ->
+            response.requiresThreeDs2 ->
                 throw SdkNotConfiguredException("Merchant requires 3DS2SDK which this SDK does not support")
 
             response.acsUrl != null && response.paReq != null && response.termUrl != null -> {
