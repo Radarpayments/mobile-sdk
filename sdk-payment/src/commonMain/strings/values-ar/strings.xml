@@ -120,6 +120,8 @@
     <string name="result_failure_title">تم رفض الدفع</string>
     <string name="result_failure_hint">جرّب بطاقة أخرى أو تواصل مع بنكك.</string>
     <string name="result_session_expired">انتهت مهلة الدفع. لم يُخصم أي مبلغ. ارجع وأعد تقديم الطلب.</string>
+    <string name="result_unavailable_title">الدفع غير متاح</string>
+    <string name="result_unavailable_hint">لا يمكن إتمام هذا الدفع هنا. لم يُخصم أي مبلغ. يرجى التواصل مع المتجر.</string>
     <string name="result_try_again">الدفع ببطاقة أخرى</string>
     <string name="result_close">إغلاق</string>
     <string name="result_done">تم</string>

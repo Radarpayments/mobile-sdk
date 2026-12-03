@@ -428,6 +428,26 @@ class AftFlowTest {
                 .error.message shouldBe "System error"
         }
 
+    @Test fun `a transfer the gateway answers with 3DS2 fails as not supported instead of ending unknown`() =
+        runTest {
+            val built = start(aft())
+            built.api.nextP2PPerformResponse =
+                ProcessFormResponse(
+                    errorCode = 0,
+                    is3DSVer2 = true,
+                    threeDSServerTransId = "tx-1",
+                    threeDSMethodURLServer = "https://3ds/method",
+                )
+            built.controller.handle(newCard())
+            advanceUntilIdle()
+
+            built
+                .terminal()
+                .shouldBeInstanceOf<CheckoutResult.Failed>()
+                .error
+                .shouldBeInstanceOf<SdkNotConfiguredException>()
+        }
+
     @Test fun `P2P orders other than a one-leg AFT are not supported`() =
         runTest {
             val features = listOf(listOf("WITHOUT_FROM_CARD"), emptyList(), listOf("WITHOUT_FROM_CARD", "VERIFY", "FORCE_CREATE_BINDING"))

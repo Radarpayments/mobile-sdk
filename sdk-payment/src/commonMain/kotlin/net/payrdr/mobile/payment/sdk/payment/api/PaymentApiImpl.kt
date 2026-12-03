@@ -187,6 +187,9 @@ internal class PaymentApiImpl(
                 paReq = response.paReq,
                 termUrl = response.termUrl,
                 threeDSMethodURL = response.threeDSMethodURL,
+                threeDSMethodURLServer = response.threeDSMethodURLServer,
+                threeDSServerTransId = response.threeDSServerTransId,
+                is3DSVer2 = response.is3DSVer2,
                 // A transfer paid without the bank page answers `0` with "Successful": only a non-zero code refuses one.
                 error = if (response.errorCode != 0) response.errorMessage ?: response.error else null,
             )

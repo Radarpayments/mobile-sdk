@@ -120,6 +120,8 @@
     <string name="result_failure_title">Плащането е отхвърлено</string>
     <string name="result_failure_hint">Опитайте с друга карта или се свържете с банката си.</string>
     <string name="result_session_expired">Времето за плащане изтече. Нищо не е изтеглено. Върнете се и направете поръчката отново.</string>
+    <string name="result_unavailable_title">Плащането не е възможно</string>
+    <string name="result_unavailable_hint">Това плащане не може да се извърши тук. Нищо не е изтеглено. Моля, свържете се с магазина.</string>
     <string name="result_try_again">Плати с друга карта</string>
     <string name="result_close">Затвори</string>
     <string name="result_done">Готово</string>

@@ -1,5 +1,6 @@
 package net.payrdr.mobile.payment.sdk.payment.presentation
 
+import net.payrdr.mobile.payment.sdk.payment.exception.SdkNotConfiguredException
 import net.payrdr.mobile.payment.sdk.payment.exception.SdkSessionExpiredException
 import net.payrdr.mobile.payment.sdk.payment.result.CheckoutResult
 import net.payrdr.mobile.payment.sdk.payment.result.OrderSummary
@@ -46,11 +47,17 @@ public class ResultSpec internal constructor(
             val success = result is CheckoutResult.Completed
             val error = (result as? CheckoutResult.Failed)?.error
             val description = receipt?.actionCodeDescription?.takeIf { it.isNotBlank() }
-            val hint = if (error is SdkSessionExpiredException) "result_session_expired" else "result_failure_hint"
+            val hint =
+                when (error) {
+                    is SdkSessionExpiredException -> "result_session_expired"
+                    is SdkNotConfiguredException -> "result_unavailable_hint"
+                    else -> "result_failure_hint"
+                }
             val title =
                 when {
                     success && ui.saveCardOnly -> "result_card_saved_title"
                     success -> "result_success_title"
+                    error is SdkNotConfiguredException -> "result_unavailable_title"
                     else -> "result_failure_title"
                 }
             return ResultSpec(

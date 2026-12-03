@@ -60,3 +60,10 @@ Notable changes to the PAYRDR Mobile SDK. Versions follow [Semantic Versioning](
   The wallet transfer now sends those values to `p2p/perform.do` as a card payment does. A wallet stays hidden when a
   mandatory field of any payment system is missing from the order or would not pass the card form (e.g. a name not in
   Latin letters): register the order with all of them.
+- A payment or AFT transfer the gateway starts with 3DS2 (the merchant may not run 3DS2 as 3DS1) fails with
+  `SdkNotConfiguredException`. Before, it ended `Unknown` with no error when the card's ACS had no 3DS Method: the SDK
+  recognised 3DS2 only by `threeDSMethodURL`, read the answer as a frictionless payment and the order stayed waiting for
+  the 3DS Method. Enable 3DS2-as-3DS1 for the merchant to take such cards.
+- A checkout the SDK cannot take (`SdkNotConfiguredException`: an OCT or two-leg P2P order, a merchant that requires
+  3DS2) shows "Payment unavailable" and asks the buyer to contact the store, instead of "Payment declined" with advice to
+  try another card. The app still gets the exception in `CheckoutResult.Failed`.

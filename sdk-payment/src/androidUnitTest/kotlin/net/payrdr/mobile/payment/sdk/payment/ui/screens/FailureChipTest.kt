@@ -3,6 +3,7 @@ package net.payrdr.mobile.payment.sdk.payment.ui.screens
 import io.kotest.matchers.shouldBe
 import net.payrdr.mobile.payment.sdk.payment.exception.SdkDeclinedException
 import net.payrdr.mobile.payment.sdk.payment.exception.SdkNetworkException
+import net.payrdr.mobile.payment.sdk.payment.exception.SdkNotConfiguredException
 import net.payrdr.mobile.payment.sdk.payment.exception.SdkPaymentApiException
 import net.payrdr.mobile.payment.sdk.payment.exception.SdkSessionExpiredException
 import net.payrdr.mobile.payment.sdk.payment.exception.SdkSessionNotFoundException
@@ -10,6 +11,8 @@ import net.payrdr.mobile.payment.sdk.payment.exception.SdkTransactionException
 import net.payrdr.mobile.payment.sdk.sdk.payment.generated.resources.Res
 import net.payrdr.mobile.payment.sdk.sdk.payment.generated.resources.result_failure_hint
 import net.payrdr.mobile.payment.sdk.sdk.payment.generated.resources.result_session_expired
+import net.payrdr.mobile.payment.sdk.sdk.payment.generated.resources.result_unavailable_hint
+import net.payrdr.mobile.payment.sdk.sdk.payment.generated.resources.result_unavailable_title
 import kotlin.test.Test
 
 class FailureChipTest {
@@ -54,6 +57,14 @@ class FailureChipTest {
         failureChip(description = null, error = SdkNetworkException("Failed to connect to gateway.example/10.0.0.1")) shouldBe null
         failureChip(description = "Declined", error = SdkTransactionException("Payment finished with status CREATED")) shouldBe null
         failureChip(description = null, error = null) shouldBe null
+    }
+
+    @Test
+    fun `a payment the SDK cannot take says so instead of blaming the card`() {
+        val unsupported = SdkNotConfiguredException("Only one-leg AFT transfers are supported")
+        resultTitle(success = false, saveCardOnly = false, error = unsupported) shouldBe Res.string.result_unavailable_title
+        failureHint(unsupported) shouldBe Res.string.result_unavailable_hint
+        failureChip(description = null, error = unsupported) shouldBe null
     }
 
     @Test

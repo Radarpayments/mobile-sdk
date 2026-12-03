@@ -14,4 +14,10 @@ internal data class P2PPerformResponse(
     val termUrl: String? = null,
     @SerialName("threeDSMethodURL")
     val threeDSMethodURL: String? = null,
+    @SerialName("threeDSMethodURLServer")
+    val threeDSMethodURLServer: String? = null,
+    @SerialName("threeDSServerTransId")
+    val threeDSServerTransId: String? = null,
+    @SerialName("is3DSVer2")
+    val is3DSVer2: Boolean? = null,
 )

@@ -120,6 +120,8 @@
     <string name="result_failure_title">Zahlung abgelehnt</string>
     <string name="result_failure_hint">Versuchen Sie eine andere Karte oder wenden Sie sich an Ihre Bank.</string>
     <string name="result_session_expired">Die Zeit für die Zahlung ist abgelaufen. Es wurde nichts abgebucht. Gehen Sie zurück und bestellen Sie erneut.</string>
+    <string name="result_unavailable_title">Zahlung nicht möglich</string>
+    <string name="result_unavailable_hint">Diese Zahlung kann hier nicht ausgeführt werden. Es wurde nichts abgebucht. Bitte wenden Sie sich an den Shop.</string>
     <string name="result_try_again">Mit anderer Karte bezahlen</string>
     <string name="result_close">Schließen</string>
     <string name="result_done">Fertig</string>
