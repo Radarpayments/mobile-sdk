@@ -10,8 +10,8 @@
 #       Package.swift (written here) points Swift Package Manager at, and RadarpaymentsSDKScanner-<sdk-version>.zip,
 #       the Swift sources of the card scanner's camera for an app that embeds the frameworks by hand (the package
 #       builds them from the tag);
-#     - the Android libraries as AARs, to download; a pre-release, which does not go to Maven Central, also gets the
-#       Maven repository itself (payrdr-sdk-maven-<sdk-version>.zip);
+#     - the Android libraries as a Maven repository (payrdr-sdk-maven-<sdk-version>.zip, the Central bundle) and as
+#       AARs;
 #     - the Flutter and React Native plugins with PayrdrSdkBridge.xcframework inside;
 #     - notes.md, the release text: CHANGELOG's [Unreleased] part, which for a stable release becomes its dated section.
 #
@@ -89,9 +89,7 @@ EOF
 for module in sdk-core sdk-payment sdk-payment-scanner; do
   cp "$module/build/outputs/aar/$module-release.aar" "$dist/$module-$sdk.aar"
 done
-if [[ "$sdk" == *-* ]]; then
-  cp build/central-bundle.zip "$dist/payrdr-sdk-maven-$sdk.zip"
-fi
+cp build/central-bundle.zip "$dist/payrdr-sdk-maven-$sdk.zip"
 
 (cd plugins && git ls-files flutter &&
   find flutter/ios/payrdr_sdk/Frameworks flutter/ios/payrdr_sdk/Sources/payrdr_sdk/Scanner -type f) |
@@ -103,10 +101,10 @@ if [[ "$sdk" != *-* ]]; then
   V="$sdk" D="$(date -u +%F)" perl -0pi -e 's/^## \[Unreleased\]\n/## [Unreleased]\n\n## [$ENV{V}] - $ENV{D}\n/m' CHANGELOG.md
 fi
 
-if [[ "$sdk" == *-* ]]; then
-  android="unpack \`payrdr-sdk-maven-$sdk.zip\` and add the folder as a Maven repository (only stable versions are on
-  Maven Central),
-  then \`implementation(\"io.github.radarpayments:sdk-payment:$sdk\")\`"
+if [[ "${MAVEN_CENTRAL:-false}" != true || "$sdk" == *-* ]]; then
+  android="unpack \`payrdr-sdk-maven-$sdk.zip\` and add the folder as a Maven repository, then
+  \`implementation(\"io.github.radarpayments:sdk-payment:$sdk\")\`; the AARs below are the same libraries without their
+  dependencies"
   plugins_android="The plugins' Android part takes the SDK from that Maven repository: set \`payrdrMavenUrl\` in the app's
 \`android/gradle.properties\` to it."
 else

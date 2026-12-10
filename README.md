@@ -26,7 +26,20 @@ The current release is `4.0.0-beta.6`. All versions are listed on
 
 ### Android
 
-The libraries are on Maven Central:
+Download `payrdr-sdk-maven-<version>.zip` from the GitHub release and unpack it into a folder of your project, for
+example `payrdr-sdk-maven`. It is a Maven repository with the SDK's libraries; add it in `settings.gradle.kts`:
+
+```kotlin
+dependencyResolutionManagement {
+    repositories {
+        google()
+        mavenCentral()
+        maven { url = uri("payrdr-sdk-maven") }
+    }
+}
+```
+
+Then add the dependencies:
 
 ```kotlin
 dependencies {
@@ -277,9 +290,9 @@ to left). Amounts are written the way the language writes them: `€1,234.50` in
 
 ## Versions
 
-Stable versions are on Maven Central and SPM. Alphas, betas and release candidates (`4.1.0-beta.1`, `4.1.0-rc.1`) are
-on GitHub only: SPM takes one when you write its exact version, and for Android each such release includes a Maven
-repository as a zip.
+Every version is a GitHub release: SPM takes it by its tag, and for Android the release includes the Maven repository
+as a zip. Take an alpha, a beta or a release candidate (`4.1.0-beta.1`, `4.1.0-rc.1`) only by writing its exact
+version.
 
 ## More documentation
 
