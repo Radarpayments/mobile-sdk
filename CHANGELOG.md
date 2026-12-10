@@ -5,12 +5,42 @@ Notable changes to the PAYRDR Mobile SDK. Versions follow [Semantic Versioning](
 
 ## [Unreleased]
 
+The first stable release of SDK 4: one Kotlin Multiplatform SDK for Android and iOS in place of SDK 3.x
+(`Radarpayments/android-sdk` and `Radarpayments/ios-sdk`). Its API is new, so an app moving from 3.x rewrites the code
+that opens the payment and reads its result, following the [README](README.md). Apps on a 4.0.0 beta find what
+changed since `4.0.0-beta.1` at the end of this section.
+
 ### Added
+
+- A payment sheet the app opens over its own screen: card payment with 3-D Secure, saved cards, Google Pay, Apple Pay
+  and the camera card scanner, then the result as `CheckoutResult` (`Completed`, `Failed`, `Canceled`, `Unknown`). It
+  takes an API V1 order (`mdOrder`) or an API V2 session (`ps_…`), and one-leg P2P transfers (AFT) besides payments.
+  Android: `PayrdrCheckout`, `rememberPayrdrCheckout` in Compose, `PayrdrCheckoutIntent` for a plain `Activity`. iOS:
+  `PayrdrCheckout` with a completion handler or `async`, and the SwiftUI modifier `.payrdrCheckout(...)`.
+- The sheet in English, Russian, Romanian, Greek, Bulgarian, German, French, Spanish and Arabic (right to left);
+  `PaymentTheme` `System`, `Light`, `Dark` or `Custom` with the app's colours, text styles, font and corners; an
+  optional result screen (`showResultScreen`).
+- SDK Core for an app with its own card form (PCI DSS): validates card data and encrypts it into a `seToken`.
+- The Flutter plugin `payrdr_sdk` and the React Native module `@payrdr/react-native-sdk`, version `1.0.0`, as packages
+  in the GitHub release: the same native sheet and SDK Core.
+
+### Changed
+
+- Android: the Maven coordinates stay `io.github.radarpayments:sdk-payment` and `sdk-core`, and the card scanner is
+  `sdk-payment-scanner`. The entry points `SDKPayment` and `SDKCore` of 3.x are gone; see the README.
+- iOS: the Swift package is `https://github.com/Radarpayments/mobile-sdk` (was `ios-sdk`), with the binary products
+  `RadarpaymentsSDKPayment`, `RadarpaymentsSDKScanner` and `RadarpaymentsSDKCore` instead of `SDKPayment` and
+  `SDKCore`.
+- Minimum versions: Android minSdk 21 → 24, and Kotlin 2.1 or newer in the app; iOS 12 → 14.
+
+### Since 4.0.0-beta.1
+
+#### Added
 
 - `PaymentTextStyle.fontFamily` takes a font the app ships (`PaymentFontFamily`); `null` keeps the system font.
 - iOS: `SdkCoreConfig(cardParams:timestamp:)` without `registeredFrom:`.
 
-### Changed
+#### Changed
 
 - iOS: the SDK ships as three Swift Package Manager products instead of the one `PayrdrSDK` / `sdk_payment_scanner`:
   `RadarpaymentsSDKPayment` (the payment sheet, with SDK Core inside), `RadarpaymentsSDKScanner` (the card scanner) and
@@ -44,7 +74,7 @@ Notable changes to the PAYRDR Mobile SDK. Versions follow [Semantic Versioning](
   `GooglePayConfig.billingAddressRequired` now only chooses the full address over the short one; a transfer (AFT) asks
   for nothing new. The app changes nothing.
 
-### Fixed
+#### Fixed
 
 - After a card was added (a save-card-only session), the next payment sheet opened as "New card" and switched to the
   saved cards a moment later: the add-card session overwrote the remembered card count used for the skeleton. It no
