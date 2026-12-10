@@ -42,6 +42,11 @@ changed since `4.0.0-beta.1` at the end of this section.
 
 #### Changed
 
+- Maven Central has stable versions only, and only the Android libraries. An alpha, a beta or a release candidate is
+  on GitHub: its release includes the Maven repository as `payrdr-sdk-maven-<version>.zip`, to unpack and add as a
+  repository. The iOS klibs (`sdk-payment-iosarm64` and the like) are no longer published, so a Kotlin Multiplatform
+  app cannot depend on the SDK from `commonMain`: it takes the Android library in `androidMain` and the Swift package
+  in the iOS app. Maven Central now limits the files an organization publishes a month, and the betas used it up.
 - iOS: the SDK ships as three Swift Package Manager products instead of the one `PayrdrSDK` / `sdk_payment_scanner`:
   `RadarpaymentsSDKPayment` (the payment sheet, with SDK Core inside), `RadarpaymentsSDKScanner` (the card scanner) and
   `RadarpaymentsSDKCore` (SDK Core alone, for an app with its own payment form). Replace `import sdk_payment_scanner`

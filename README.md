@@ -277,9 +277,9 @@ to left). Amounts are written the way the language writes them: `€1,234.50` in
 
 ## Versions
 
-Betas, release candidates and stable versions are on Maven Central and SPM. Take a beta or a release candidate
-(`4.1.0-beta.1`, `4.1.0-rc.1`) only by writing its exact version. Alphas are on GitHub only; each alpha release
-includes a Maven repository as a zip.
+Stable versions are on Maven Central and SPM. Alphas, betas and release candidates (`4.1.0-beta.1`, `4.1.0-rc.1`) are
+on GitHub only: SPM takes one when you write its exact version, and for Android each such release includes a Maven
+repository as a zip.
 
 ## More documentation
 

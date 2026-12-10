@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Packs a release that has been built (scripts/set-version.sh, scripts/build-bridge.sh release,
 # :sdk-core:assembleRadarpaymentsSDKCoreReleaseXCFramework,
-# :sdk-payment-scanner:assembleRadarpaymentsSDKPaymentReleaseXCFramework and publishAllPublicationsToStagingRepository):
+# :sdk-payment-scanner:assembleRadarpaymentsSDKPaymentReleaseXCFramework and publishAndroidToStaging):
 #   - build/central-bundle.zip, the Maven Central upload (build/staging-deploy without Maven's metadata files and the
 #     checksums Central does not require);
 #   - into build/release, for the GitHub release:
@@ -10,8 +10,8 @@
 #       Package.swift (written here) points Swift Package Manager at, and RadarpaymentsSDKScanner-<sdk-version>.zip,
 #       the Swift sources of the card scanner's camera for an app that embeds the frameworks by hand (the package
 #       builds them from the tag);
-#     - the Android libraries as AARs, to download; an alpha, which does not go to Maven Central, also gets the Maven
-#       repository itself (payrdr-sdk-maven-<sdk-version>.zip);
+#     - the Android libraries as AARs, to download; a pre-release, which does not go to Maven Central, also gets the
+#       Maven repository itself (payrdr-sdk-maven-<sdk-version>.zip);
 #     - the Flutter and React Native plugins with PayrdrSdkBridge.xcframework inside;
 #     - notes.md, the release text: CHANGELOG's [Unreleased] part, which for a stable release becomes its dated section.
 #
@@ -89,7 +89,7 @@ EOF
 for module in sdk-core sdk-payment sdk-payment-scanner; do
   cp "$module/build/outputs/aar/$module-release.aar" "$dist/$module-$sdk.aar"
 done
-if [[ "$sdk" == *-alpha.* ]]; then
+if [[ "$sdk" == *-* ]]; then
   cp build/central-bundle.zip "$dist/payrdr-sdk-maven-$sdk.zip"
 fi
 
@@ -103,8 +103,9 @@ if [[ "$sdk" != *-* ]]; then
   V="$sdk" D="$(date -u +%F)" perl -0pi -e 's/^## \[Unreleased\]\n/## [Unreleased]\n\n## [$ENV{V}] - $ENV{D}\n/m' CHANGELOG.md
 fi
 
-if [[ "$sdk" == *-alpha.* ]]; then
-  android="unpack \`payrdr-sdk-maven-$sdk.zip\` and add the folder as a Maven repository (alphas are not on Maven Central),
+if [[ "$sdk" == *-* ]]; then
+  android="unpack \`payrdr-sdk-maven-$sdk.zip\` and add the folder as a Maven repository (only stable versions are on
+  Maven Central),
   then \`implementation(\"io.github.radarpayments:sdk-payment:$sdk\")\`"
   plugins_android="The plugins' Android part takes the SDK from that Maven repository: set \`payrdrMavenUrl\` in the app's
 \`android/gradle.properties\` to it."

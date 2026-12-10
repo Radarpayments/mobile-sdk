@@ -8,13 +8,14 @@ name: Release
 # mode:
 #   dry-run  (default) runs every check, builds, signs and packs everything, publishes nothing: the result is in the
 #            workflow artifacts
-#   validate also uploads the bundle to the Maven Central Portal, waits for its validation and drops it
-#   publish  publishes to Maven Central (not an alpha; cannot be undone), then pushes the tag and creates the GitHub
+#   validate also uploads the bundle to the Maven Central Portal, waits for its validation and drops it (a stable
+#            version only: nothing else goes to Maven Central)
+#   publish  publishes a stable version to Maven Central (cannot be undone), then pushes the tag and creates the GitHub
 #            release with the XCFramework, the AARs and the plugins; Swift Package Manager resolves the SDK by the tag.
 #            The release commit stays off the branches (main takes pull requests only); for a stable version a pull
 #            request brings it to main with the dated CHANGELOG section and the next -SNAPSHOT.
 # Publishing a stable version deletes the GitHub releases of its pre-releases (4.1.0-rc.*); their tags stay, so SPM
-# still resolves them when asked exactly, and Maven Central keeps their artifacts.
+# still resolves them when asked exactly.
 # Pull requests that touch the release pipeline run it as a dry run.
 
 on:
@@ -88,7 +89,10 @@ jobs:
           fi
           echo "sdk=$sdk plugin=$plugin mode=$mode ref=$GITHUB_REF"
 
-          if [[ "$sdk" != *-alpha.* ]] &&
+          if [[ "$mode" == "validate" && "$sdk" == *-* ]]; then
+            echo "::error::validate checks the Maven Central bundle, and only a stable version goes there"; exit 1
+          fi
+          if [[ "$sdk" != *-* ]] &&
             curl -sfI "https://repo1.maven.org/maven2/io/github/radarpayments/sdk-payment/$sdk/sdk-payment-$sdk.pom" >/dev/null; then
             if [[ "$mode" == "dry-run" ]]; then
               echo "::warning::$sdk is already on Maven Central"
@@ -164,7 +168,7 @@ jobs:
           scripts/set-version.sh "$SDK" "$PLUGIN"
           scripts/build-bridge.sh release
           ./gradlew --console=plain :sdk-payment-scanner:assembleRadarpaymentsSDKPaymentReleaseXCFramework \
-            :sdk-core:assembleRadarpaymentsSDKCoreReleaseXCFramework publishAllPublicationsToStagingRepository
+            :sdk-core:assembleRadarpaymentsSDKCoreReleaseXCFramework publishAndroidToStaging
 
       - name: Package
         run: |
@@ -197,7 +201,7 @@ jobs:
           retention-days: 14
 
       - name: Maven Central
-        if: env.MODE != 'dry-run' && !contains(env.SDK, '-alpha.')
+        if: env.MODE != 'dry-run' && !contains(env.SDK, '-')
         env:
           MAVEN_CENTRAL_USERNAME: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
           MAVEN_CENTRAL_PASSWORD: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
@@ -265,7 +269,7 @@ jobs:
               dry-run) echo "Nothing was published. Everything the release would ship is in the workflow artifacts." ;;
               validate) echo "Maven Central accepted the bundle; the deployment was dropped, nothing was published." ;;
               publish)
-                [[ "$SDK" == *-alpha.* ]] || echo "Maven Central: \`implementation(\"io.github.radarpayments:sdk-payment:$SDK\")\`"
+                [[ "$SDK" == *-* ]] || echo "Maven Central: \`implementation(\"io.github.radarpayments:sdk-payment:$SDK\")\`"
                 echo ""
                 echo "SPM: \`$GITHUB_SERVER_URL/$GITHUB_REPOSITORY\`, version \`$SDK\`, products \`RadarpaymentsSDKPayment\`, \`RadarpaymentsSDKScanner\`, \`RadarpaymentsSDKCore\`"
                 echo ""
