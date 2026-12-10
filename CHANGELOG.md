@@ -42,6 +42,11 @@ changed since `4.0.0-beta.1` at the end of this section.
 
 #### Changed
 
+- Android: the libraries come with the GitHub release as a Maven repository, `payrdr-sdk-maven-<version>.zip`, to
+  unpack and add to the app's repositories (see the README); the betas were on Maven Central. The Flutter and React
+  Native plugins take the SDK from the same folder through `payrdrMavenUrl`. The iOS klibs (`sdk-payment-iosarm64`
+  and the like) are no longer published, so a Kotlin Multiplatform app cannot depend on the SDK from `commonMain`: it
+  takes the Android library in `androidMain` and the Swift package in the iOS app.
 - iOS: the SDK ships as three Swift Package Manager products instead of the one `PayrdrSDK` / `sdk_payment_scanner`:
   `RadarpaymentsSDKPayment` (the payment sheet, with SDK Core inside), `RadarpaymentsSDKScanner` (the card scanner) and
   `RadarpaymentsSDKCore` (SDK Core alone, for an app with its own payment form). Replace `import sdk_payment_scanner`

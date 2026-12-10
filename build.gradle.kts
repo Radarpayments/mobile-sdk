@@ -41,8 +41,9 @@ subprojects {
 
 // The SDK's libraries go to Maven Central and, for the Flutter and React Native plugins in this repository, to a Maven
 // repository inside this build (build/maven): ./gradlew publishAndroidToRepo, or scripts/build-bridge.sh for everything
-// the plugins need. A release publishes every target (the Android one as <module>-android, iOS klibs for Kotlin
-// Multiplatform apps) into build/staging-deploy, signed with SIGNING_KEY; .github/workflows/release.yml uploads it.
+// the plugins need. A release publishes the same into build/staging-deploy (./gradlew publishAndroidToStaging), signed
+// with SIGNING_KEY, and .github/workflows/release.yml uploads it. iOS apps take the XCFrameworks, so the iOS klibs are
+// not published: they were 72 of a release's 116 artifacts, and Maven Central limits the files published a month.
 val sdkLibraries =
     mapOf(
         "sdk-core" to "PAYRDR SDK Core: card validation and card encryption into a payment token",
@@ -116,14 +117,19 @@ subprojects {
     }
 }
 
-tasks.register("publishAndroidToRepo") {
-    group = "publishing"
-    description = "Publishes the SDK's Android libraries to build/maven for the Flutter and React Native plugins."
-    sdkLibraries.keys.forEach { module ->
-        dependsOn(
-            ":$module:publishKotlinMultiplatformPublicationToSdkRepoRepository",
-            ":$module:publishAndroidReleasePublicationToSdkRepoRepository",
-        )
+listOf(
+    Triple("publishAndroidToRepo", "SdkRepo", "build/maven for the Flutter and React Native plugins"),
+    Triple("publishAndroidToStaging", "Staging", "build/staging-deploy for Maven Central"),
+).forEach { (task, repository, target) ->
+    tasks.register(task) {
+        group = "publishing"
+        description = "Publishes the SDK's Android libraries to $target."
+        sdkLibraries.keys.forEach { module ->
+            dependsOn(
+                ":$module:publishKotlinMultiplatformPublicationTo${repository}Repository",
+                ":$module:publishAndroidReleasePublicationTo${repository}Repository",
+            )
+        }
     }
 }
 

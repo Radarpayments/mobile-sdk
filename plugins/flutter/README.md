@@ -20,8 +20,8 @@ dependencies:
     path: ../payrdr_sdk
 ```
 
-On Android the plugin downloads the SDK from Maven Central. Alpha versions aren't there: an alpha release has
-`payrdr-sdk-maven-<sdk-version>.zip` instead. Unpack it and set `payrdrMavenUrl` in `android/gradle.properties` to the
+On Android the plugin takes the SDK from a Maven repository that comes with the GitHub release as
+`payrdr-sdk-maven-<sdk-version>.zip`. Unpack it and set `payrdrMavenUrl` in `android/gradle.properties` to the
 unpacked folder. (The plugin's version is 1.x; the SDK's is 4.x.)
 
 You don't need to change anything else:

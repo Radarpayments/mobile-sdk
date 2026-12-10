@@ -20,8 +20,8 @@ npm install ./payrdr-react-native-sdk-<version>.tgz
 cd ios && pod install
 ```
 
-On Android the module downloads the SDK from Maven Central. Alpha versions aren't there: an alpha release has
-`payrdr-sdk-maven-<sdk-version>.zip` instead. Unpack it and set `payrdrMavenUrl` in `android/gradle.properties` to the
+On Android the module takes the SDK from a Maven repository that comes with the GitHub release as
+`payrdr-sdk-maven-<sdk-version>.zip`. Unpack it and set `payrdrMavenUrl` in `android/gradle.properties` to the
 unpacked folder. (The module's version is 1.x; the SDK's is 4.x.)
 
 You don't need to change anything else:
