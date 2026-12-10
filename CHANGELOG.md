@@ -9,7 +9,7 @@ Notable changes to the PAYRDR Mobile SDK. Versions follow [Semantic Versioning](
 
 The first stable release of SDK 4: one Kotlin Multiplatform SDK for Android and iOS in place of SDK 3.x
 (`Radarpayments/android-sdk` and `Radarpayments/ios-sdk`). Its API is new, so an app moving from 3.x rewrites the code
-that opens the payment and reads its result, following the [README](README.md). Apps on a 4.0.0 beta find what
+that opens the payment and reads its result, following the [README](https://github.com/Radarpayments/mobile-sdk/blob/main/README.md). Apps on a 4.0.0 beta find what
 changed since `4.0.0-beta.1` at the end of this section.
 
 ### Added

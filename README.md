@@ -21,7 +21,7 @@ app how the payment ended.
 
 ## Install
 
-The current release is `4.0.0-beta.6`. All versions are listed on
+The current release is `4.0.0`. All versions are listed on
 [GitHub releases](https://github.com/Radarpayments/mobile-sdk/releases).
 
 ### Android
@@ -43,8 +43,8 @@ Then add the dependencies:
 
 ```kotlin
 dependencies {
-    implementation("io.github.radarpayments:sdk-payment:4.0.0-beta.6")
-    implementation("io.github.radarpayments:sdk-payment-scanner:4.0.0-beta.6") // optional: card scanner
+    implementation("io.github.radarpayments:sdk-payment:4.0.0")
+    implementation("io.github.radarpayments:sdk-payment-scanner:4.0.0") // optional: card scanner
     implementation("com.google.android.gms:play-services-wallet:19.4.0") // optional: Google Pay
 }
 ```
@@ -63,7 +63,7 @@ android {
 }
 ```
 
-For tokenization only, depend on `io.github.radarpayments:sdk-core:4.0.0-beta.6` instead, see
+For tokenization only, depend on `io.github.radarpayments:sdk-core:4.0.0` instead, see
 [Your own card form](#your-own-card-form-sdk-core). Each GitHub release also has the AARs.
 
 ### iOS
