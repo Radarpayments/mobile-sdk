@@ -2,7 +2,8 @@
 # Packs a release that has been built (scripts/set-version.sh, scripts/build-bridge.sh release,
 # :sdk-core:assembleRadarpaymentsSDKCoreReleaseXCFramework,
 # :sdk-payment-scanner:assembleRadarpaymentsSDKPaymentReleaseXCFramework and publishAllPublicationsToStagingRepository):
-#   - build/central-bundle.zip, the Maven Central upload (build/staging-deploy without Maven's metadata files);
+#   - build/central-bundle.zip, the Maven Central upload (build/staging-deploy without Maven's metadata files and the
+#     checksums Central does not require);
 #   - into build/release, for the GitHub release:
 #     - the iOS SDK: RadarpaymentsSDKPayment-<sdk-version>.xcframework.zip (the checkout, with SDK Core inside) and
 #       RadarpaymentsSDKCore-<sdk-version>.xcframework.zip (SDK Core alone; an app takes one of the two), which
@@ -78,7 +79,13 @@ let package = Package(
 )
 EOF
 
-(cd build/staging-deploy && find . -name 'maven-metadata*' -delete && zip -qr "$root/build/central-bundle.zip" .)
+# Maven Central limits the files an organization publishes a month and requires only an .asc, .md5 and .sha1 next to
+# each artifact. The .sha256, .sha512 and checksums of the signatures that Gradle also writes would make a release
+# 2.5 times larger.
+(cd build/staging-deploy &&
+  find . \( -name 'maven-metadata*' -o -name '*.sha256' -o -name '*.sha512' -o -name '*.asc.md5' -o -name '*.asc.sha1' \) \
+    -delete &&
+  zip -qr "$root/build/central-bundle.zip" .)
 for module in sdk-core sdk-payment sdk-payment-scanner; do
   cp "$module/build/outputs/aar/$module-release.aar" "$dist/$module-$sdk.aar"
 done
